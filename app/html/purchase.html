@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Billing - Inventory & Stock</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            <span>MedBill Pro</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item" id="nav-dashboard">
+                <a href="/dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-sales">
+                <a href="/sales">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Billing (Sales)
+                </a>
+            </li>
+            <li class="sidebar-item active" id="nav-purchase">
+                <a href="/purchase">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    Inventory & Stock
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-patient">
+                <a href="/patient">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                    Patients
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-reports">
+                <a href="/reports">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    Reports
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">AD</div>
+                <div class="info" style="flex-grow: 1;">
+                    <div class="name">Administrator</div>
+                    <div class="role">MedBill Staff</div>
+                </div>
+                <a href="/logout" title="Sign Out" style="color: #94a3b8; display: flex; align-items: center; text-decoration: none;">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1>Inventory & Stock</h1>
+                <p style="color: var(--text-muted); margin-top: 4px;">Track product stock, update pricing, and log vendor purchases.</p>
+            </div>
+            <div class="flex gap-2">
+                <button class="btn btn-secondary" onclick="openPurchaseModal()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    Replenish Stock
+                </button>
+                <button class="btn btn-primary" onclick="openProductModal()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    New Medicine
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs Header -->
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab('catalog')">Product Catalog</button>
+            <button class="tab-btn" onclick="switchTab('purchases')">Purchase Logs</button>
+        </div>
+
+        <!-- Tab Content 1: Catalog -->
+        <div id="tab-catalog" class="tab-content active">
+            <div class="card">
+                <div class="form-group">
+                    <input type="text" id="search-input" class="form-control" placeholder="🔍 Search medicines by name..." oninput="filterProducts()">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Medicine Name</th>
+                                <th>Retail Rate</th>
+                                <th>In-Stock Quantity</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted);">Loading products...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content 2: Purchases -->
+        <div id="tab-purchases" class="tab-content">
+            <div class="card">
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Log ID</th>
+                                <th>Product Name</th>
+                                <th>Supplier</th>
+                                <th>Replenish Qty</th>
+                                <th>Wholesale Rate</th>
+                                <th>Purchase Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="purchases-tbody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted);">Loading purchase logs...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Add Medicine to Catalog</h3>
+                <button class="modal-close" onclick="closeProductModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label for="product-name">Medicine Name</label>
+                    <input type="text" id="product-name" class="form-control" placeholder="Enter medicine name" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-rate">Retail Price ($)</label>
+                    <input type="number" id="product-rate" class="form-control" step="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-group" id="product-stock-group">
+                    <label for="product-stock">Initial Stock Level</label>
+                    <input type="number" id="product-stock" class="form-control" placeholder="0" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase replenishment modal -->
+    <div class="modal-overlay" id="purchase-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Stock Replenishment Form</h3>
+                <button class="modal-close" onclick="closePurchaseModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="purchase-type">Inventory Type</label>
+                    <select id="purchase-type" class="form-control" onchange="togglePurchaseType()">
+                        <option value="existing">Replenish Existing Product</option>
+                        <option value="new">Create & Replenish New Product</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="group-select-product">
+                    <label for="purchase-product-select">Select Product</label>
+                    <select id="purchase-product-select" class="form-control">
+                        <option value="">Select product...</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="group-input-product-name" style="display: none;">
+                    <label for="purchase-product-name">Product/Medicine Name</label>
+                    <input type="text" id="purchase-product-name" class="form-control" placeholder="Enter new product name">
+                </div>
+
+                <div class="form-group">
+                    <label for="purchase-qty">Purchase Quantity</label>
+                    <input type="number" id="purchase-qty" class="form-control" placeholder="e.g. 50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchase-rate">Wholesale Price Per Unit ($)</label>
+                    <input type="number" id="purchase-rate" class="form-control" step="0.01" placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchase-supplier">Supplier / Vendor Name</label>
+                    <input type="text" id="purchase-supplier" class="form-control" placeholder="e.g. Pfizer Dist." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchase-date">Purchase Date</label>
+                    <input type="date" id="purchase-date" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePurchaseModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitPurchase()">Record Purchase</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadProducts();
+            loadPurchases();
+            // set default date on purchase to today
+            document.getElementById("purchase-date").value = new Date().toISOString().substring(0, 10);
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+            if (tab === 'catalog') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                document.getElementById('tab-catalog').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.getElementById('tab-purchases').classList.add('active');
+            }
+        }
+
+        function loadProducts() {
+            fetch("/api/products")
+                .then(res => res.json())
+                .then(data => {
+                    allProducts = data;
+                    renderProducts(allProducts);
+                    populateProductDropdown(allProducts);
+                })
+                .catch(err => console.error("Error loading products:", err));
+        }
+
+        function renderProducts(products) {
+            const tbody = document.getElementById("products-tbody");
+            tbody.innerHTML = "";
+            if (products.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No products in catalog.</td></tr>`;
+                return;
+            }
+
+            products.forEach(p => {
+                const isLow = p.stock < 10;
+                const stockCell = isLow 
+                    ? `<span class="badge badge-warning" style="font-size: 13px;">${p.stock} left (Low Stock)</span>` 
+                    : `<span class="font-bold">${p.stock} units</span>`;
+
+                tbody.innerHTML += `
+                    <tr style="${isLow ? 'background-color: rgba(244, 63, 94, 0.02);' : ''}">
+                        <td>#${p.id}</td>
+                        <td class="font-bold">${p.name}</td>
+                        <td>$${p.rate.toFixed(2)}</td>
+                        <td>${stockCell}</td>
+                        <td class="text-right">
+                            <div class="actions-cell" style="justify-content: flex-end;">
+                                <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;" onclick="openEditProductModal(${p.id}, '${p.name.replace(/'/g, "\\'")}', ${p.rate}, ${p.stock})">Edit</button>
+                                <button class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;" onclick="deleteProduct(${p.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filterProducts() {
+            const query = document.getElementById("search-input").value.toLowerCase();
+            const filtered = allProducts.filter(p => p.name.toLowerCase().includes(query));
+            renderProducts(filtered);
+        }
+
+        function populateProductDropdown(products) {
+            const select = document.getElementById("purchase-product-select");
+            select.innerHTML = '<option value="">Select product...</option>';
+            products.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name} (Stock: ${p.stock})</option>`;
+            });
+        }
+
+        // Product Catalog Modals
+        function openProductModal() {
+            document.getElementById("product-id").value = "";
+            document.getElementById("product-name").value = "";
+            document.getElementById("product-rate").value = "";
+            document.getElementById("product-stock").value = "0";
+            document.getElementById("product-stock-group").style.display = "block";
+            document.getElementById("product-modal-title").textContent = "Add Medicine to Catalog";
+            document.getElementById("product-modal").style.display = "flex";
+        }
+
+        function openEditProductModal(id, name, rate, stock) {
+            document.getElementById("product-id").value = id;
+            document.getElementById("product-name").value = name;
+            document.getElementById("product-rate").value = rate;
+            document.getElementById("product-stock").value = stock;
+            document.getElementById("product-stock-group").style.display = "none";
+            document.getElementById("product-modal-title").textContent = "Edit Product Details";
+            document.getElementById("product-modal").style.display = "flex";
+        }
+
+        function closeProductModal() {
+            document.getElementById("product-modal").style.display = "none";
+        }
+
+        function saveProduct() {
+            const id = document.getElementById("product-id").value;
+            const name = document.getElementById("product-name").value.trim();
+            const rate = parseFloat(document.getElementById("product-rate").value);
+            const stock = parseInt(document.getElementById("product-stock").value);
+
+            if (!name || isNaN(rate) || isNaN(stock)) {
+                alert("Please verify all fields are filled out correctly.");
+                return;
+            }
+
+            const payload = { name, rate, stock };
+            const url = id ? `/api/products/${id}` : "/api/products";
+            const method = id ? "PUT" : "POST";
+
+            fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.json().then(d => { throw new Error(d.detail || "Error saving product") });
+                }
+                return res.json();
+            })
+            .then(() => {
+                closeProductModal();
+                loadProducts();
+            })
+            .catch(err => alert(err.message));
+        }
+
+        function deleteProduct(id) {
+            if (!confirm("Are you sure you want to delete this medicine? It might delete billing references.")) return;
+
+            fetch(`/api/products/${id}`, { method: "DELETE" })
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to delete product");
+                return res.json();
+            })
+            .then(() => {
+                loadProducts();
+            })
+            .catch(err => alert(err.message));
+        }
+
+        // Purchase Replenishment Modals
+        function openPurchaseModal() {
+            document.getElementById("purchase-modal").style.display = "flex";
+        }
+
+        function closePurchaseModal() {
+            document.getElementById("purchase-modal").style.display = "none";
+        }
+
+        function togglePurchaseType() {
+            const type = document.getElementById("purchase-type").value;
+            if (type === "existing") {
+                document.getElementById("group-select-product").style.display = "block";
+                document.getElementById("group-input-product-name").style.display = "none";
+            } else {
+                document.getElementById("group-select-product").style.display = "none";
+                document.getElementById("group-input-product-name").style.display = "block";
+            }
+        }
+
+        function submitPurchase() {
+            const type = document.getElementById("purchase-type").value;
+            const qty = parseInt(document.getElementById("purchase-qty").value);
+            const rate = parseFloat(document.getElementById("purchase-rate").value);
+            const supplier = document.getElementById("purchase-supplier").value.trim();
+            const date = document.getElementById("purchase-date").value;
+
+            let product_id = null;
+            let product_name = "";
+
+            if (type === "existing") {
+                const select = document.getElementById("purchase-product-select");
+                product_id = parseInt(select.value);
+                if (isNaN(product_id)) {
+                    alert("Please select a product to replenish.");
+                    return;
+                }
+                product_name = select.options[select.selectedIndex].text.split(" (Stock:")[0];
+            } else {
+                product_name = document.getElementById("purchase-product-name").value.trim();
+                if (!product_name) {
+                    alert("Please specify the medicine name.");
+                    return;
+                }
+            }
+
+            if (isNaN(qty) || qty <= 0 || isNaN(rate) || rate <= 0 || !supplier || !date) {
+                alert("Please check that all quantities, rates, and date values are valid.");
+                return;
+            }
+
+            const payload = {
+                product_id,
+                product_name,
+                quantity: qty,
+                rate,
+                supplier,
+                date
+            };
+
+            fetch("/api/purchases", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to save purchase replenishment log");
+                return res.json();
+            })
+            .then(() => {
+                closePurchaseModal();
+                loadProducts();
+                loadPurchases();
+                // clear form
+                document.getElementById("purchase-qty").value = "";
+                document.getElementById("purchase-rate").value = "";
+                document.getElementById("purchase-supplier").value = "";
+                document.getElementById("purchase-product-name").value = "";
+            })
+            .catch(err => alert(err.message));
+        }
+
+        function loadPurchases() {
+            fetch("/api/purchases")
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("purchases-tbody");
+                    tbody.innerHTML = "";
+                    if (data.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No stock replenishments recorded yet.</td></tr>`;
+                        return;
+                    }
+                    data.forEach(p => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>#${p.id}</td>
+                                <td class="font-bold">${p.product_name}</td>
+                                <td>${p.supplier}</td>
+                                <td class="font-bold" style="color: #10b981;">+${p.quantity} units</td>
+                                <td>$${p.rate.toFixed(2)}</td>
+                                <td>${p.date}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(err => console.error("Error loading purchases:", err));
+        }
+    </script>
+</body>
+</html>

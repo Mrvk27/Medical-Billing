@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Billing - Create Invoice</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            <span>MedBill Pro</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item" id="nav-dashboard">
+                <a href="/dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item active" id="nav-sales">
+                <a href="/sales">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Billing (Sales)
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-purchase">
+                <a href="/purchase">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    Inventory & Stock
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-patient">
+                <a href="/patient">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                    Patients
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-reports">
+                <a href="/reports">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    Reports
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">AD</div>
+                <div class="info" style="flex-grow: 1;">
+                    <div class="name">Administrator</div>
+                    <div class="role">MedBill Staff</div>
+                </div>
+                <a href="/logout" title="Sign Out" style="color: #94a3b8; display: flex; align-items: center; text-decoration: none;">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1>Create Billing Invoice</h1>
+                <p style="color: var(--text-muted); margin-top: 4px;">Generate client receipts, compute discounts, and deduct stock in real-time.</p>
+            </div>
+        </div>
+
+        <div class="panel-grid" style="grid-template-columns: 2.5fr 1fr;">
+            <!-- Left Side: Invoice Items -->
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 24px;">Invoice Particulars</div>
+                
+                <!-- Patient / Doctor Info -->
+                <div class="flex gap-2" style="margin-bottom: 24px;">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label for="bill-patient-select">Patient Name</label>
+                        <select id="bill-patient-select" class="form-control" onchange="onPatientSelect()">
+                            <option value="">-- Choose Registered Patient or Walk-in --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label for="bill-patient-name-input" id="lbl-patient-name">Patient Name (Custom)</label>
+                        <input type="text" id="bill-patient-name-input" class="form-control" placeholder="Enter patient name">
+                    </div>
+                </div>
+                <div class="flex gap-2" style="margin-bottom: 24px;">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label for="bill-doctor-name">Prescribing Doctor</label>
+                        <input type="text" id="bill-doctor-name" class="form-control" placeholder="e.g. Dr. John Smith">
+                    </div>
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label for="bill-date">Invoice Date</label>
+                        <input type="date" id="bill-date" class="form-control">
+                    </div>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+
+                <div class="card-title">
+                    <span>Medicines / Items List</span>
+                    <button class="btn btn-secondary" onclick="addInvoiceRow()" style="padding: 6px 12px; font-size: 13px;">
+                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Add Item Row
+                    </button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 45%;">Medicine Name</th>
+                                <th style="width: 15%;">Unit Price</th>
+                                <th style="width: 15%;">Quantity</th>
+                                <th style="width: 15%;">Total Value</th>
+                                <th style="width: 10%; text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-tbody">
+                            <!-- Dynamically added rows go here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Side: Billing Calculations Summary -->
+            <div>
+                <div class="card">
+                    <div class="card-title">Billing Summary</div>
+                    
+                    <div class="form-group">
+                        <label>Subtotal Gross ($)</label>
+                        <div class="font-bold" style="font-size: 20px;" id="lbl-subtotal">$0.00</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bill-discount">Flat Discount ($)</label>
+                        <input type="number" id="bill-discount" class="form-control" step="0.01" value="0.00" oninput="calculateBilling()">
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label>Net Payable Amount ($)</label>
+                        <div class="font-bold" style="font-size: 28px; color: #4f46e5;" id="lbl-net-amount">$0.00</div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="submitInvoice()" style="width: 100%; justify-content: center; padding: 14px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        Generate & Print Invoice
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = [];
+        let allPatients = [];
+        let rowCounter = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Set current date
+            document.getElementById("bill-date").value = new Date().toISOString().substring(0, 10);
+            
+            // Load patients & products
+            Promise.all([
+                fetch("/api/patients").then(res => res.json()),
+                fetch("/api/products").then(res => res.json())
+            ])
+            .then(([patients, products]) => {
+                allPatients = patients;
+                allProducts = products;
+
+                // populate patients dropdown
+                const patSelect = document.getElementById("bill-patient-select");
+                patients.forEach(p => {
+                    patSelect.innerHTML += `<option value="${p.id}" data-name="${p.name}">${p.name} (Phone: ${p.phone})</option>`;
+                });
+
+                // Add initial product row
+                addInvoiceRow();
+            })
+            .catch(err => console.error("Error loading setup data:", err));
+        });
+
+        function onPatientSelect() {
+            const select = document.getElementById("bill-patient-select");
+            const input = document.getElementById("bill-patient-name-input");
+            
+            if (select.value) {
+                const selectedOpt = select.options[select.selectedIndex];
+                input.value = selectedOpt.getAttribute("data-name");
+                input.readOnly = true;
+                input.style.background = "#f1f5f9";
+            } else {
+                input.value = "";
+                input.readOnly = false;
+                input.style.background = "white";
+            }
+        }
+
+        function addInvoiceRow() {
+            rowCounter++;
+            const id = rowCounter;
+            const tbody = document.getElementById("invoice-tbody");
+            
+            const tr = document.createElement("tr");
+            tr.id = `row-${id}`;
+            tr.innerHTML = `
+                <td>
+                    <div class="autocomplete-container">
+                        <input type="text" id="input-prod-${id}" class="form-control" placeholder="Search medicine..." oninput="onProductAutocomplete(${id})">
+                        <input type="hidden" id="hidden-prod-id-${id}">
+                        <div class="autocomplete-dropdown" id="dropdown-prod-${id}"></div>
+                        <div id="lbl-stock-info-${id}" style="font-size: 12px; margin-top: 4px; color: var(--text-muted);"></div>
+                    </div>
+                </td>
+                <td>
+                    <input type="number" id="input-rate-${id}" class="form-control" readonly value="0.00" style="background: #f1f5f9;">
+                </td>
+                <td>
+                    <input type="number" id="input-qty-${id}" class="form-control" value="0" min="1" oninput="onRowQtyChange(${id})">
+                </td>
+                <td>
+                    <input type="number" id="input-amount-${id}" class="form-control" readonly value="0.00" style="background: #f1f5f9; font-weight: 600;">
+                </td>
+                <td class="text-right">
+                    <button class="btn btn-danger" style="padding: 8px;" onclick="removeInvoiceRow(${id})">
+                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                </td>
+            `;
+            
+            tbody.appendChild(tr);
+        }
+
+        function removeInvoiceRow(id) {
+            const row = document.getElementById(`row-${id}`);
+            if (row) {
+                row.remove();
+                calculateBilling();
+            }
+        }
+
+        function onProductAutocomplete(rowId) {
+            const input = document.getElementById(`input-prod-${rowId}`);
+            const query = input.value.trim().toLowerCase();
+            const dropdown = document.getElementById(`dropdown-prod-${rowId}`);
+            
+            if (!query) {
+                dropdown.style.display = "none";
+                return;
+            }
+
+            const filtered = allProducts.filter(p => p.name.toLowerCase().includes(query));
+            dropdown.innerHTML = "";
+            
+            if (filtered.length === 0) {
+                dropdown.innerHTML = '<div class="autocomplete-item" style="color: var(--text-muted); cursor: default;">No medicines match</div>';
+            } else {
+                filtered.forEach(p => {
+                    const isOutOfStock = p.stock <= 0;
+                    dropdown.innerHTML += `
+                        <div class="autocomplete-item" style="${isOutOfStock ? 'opacity: 0.6;' : ''}" onclick="selectProduct(${rowId}, ${p.id}, '${p.name.replace(/'/g, "\\'")}', ${p.rate}, ${p.stock})">
+                            <span class="font-bold">${p.name}</span>
+                            <span class="stock-info">$${p.rate.toFixed(2)} | Stock: ${p.stock}</span>
+                        </div>
+                    `;
+                });
+            }
+            dropdown.style.display = "block";
+        }
+
+        function selectProduct(rowId, id, name, rate, stock) {
+            document.getElementById(`input-prod-${rowId}`).value = name;
+            document.getElementById(`hidden-prod-id-${rowId}`).value = id;
+            document.getElementById(`input-rate-${rowId}`).value = rate.toFixed(2);
+            document.getElementById(`dropdown-prod-${rowId}`).style.display = "none";
+            
+            const stockInfo = document.getElementById(`lbl-stock-info-${rowId}`);
+            if (stock <= 0) {
+                stockInfo.innerHTML = `<span style="color: #f43f5e; font-weight: 500;">Out of Stock</span>`;
+            } else {
+                stockInfo.innerHTML = `<span style="color: #10b981; font-weight: 500;">In Stock: ${stock} units</span>`;
+            }
+
+            // Set quantity to 1 default and validate
+            const qtyInput = document.getElementById(`input-qty-${rowId}`);
+            qtyInput.value = stock > 0 ? 1 : 0;
+            qtyInput.max = stock;
+
+            onRowQtyChange(rowId);
+        }
+
+        function onRowQtyChange(rowId) {
+            const qty = parseInt(document.getElementById(`input-qty-${rowId}`).value) || 0;
+            const rate = parseFloat(document.getElementById(`input-rate-${rowId}`).value) || 0;
+            const qtyInput = document.getElementById(`input-qty-${rowId}`);
+            const maxVal = parseInt(qtyInput.max) || 0;
+            const stockInfo = document.getElementById(`lbl-stock-info-${rowId}`);
+
+            if (qty > maxVal) {
+                stockInfo.innerHTML = `<span style="color: #f43f5e; font-weight: 600;">Exceeds Stock (Max: ${maxVal})</span>`;
+            } else if (maxVal > 0) {
+                stockInfo.innerHTML = `<span style="color: #10b981; font-weight: 500;">In Stock: ${maxVal} units</span>`;
+            }
+
+            const amount = qty * rate;
+            document.getElementById(`input-amount-${rowId}`).value = amount.toFixed(2);
+            
+            calculateBilling();
+        }
+
+        function calculateBilling() {
+            let subtotal = 0.0;
+            
+            // Loop through all dynamic rows
+            document.querySelectorAll("#invoice-tbody tr").forEach(row => {
+                const id = row.id.split("-")[1];
+                const amount = parseFloat(document.getElementById(`input-amount-${id}`).value) || 0;
+                subtotal += amount;
+            });
+
+            const discount = parseFloat(document.getElementById("bill-discount").value) || 0;
+            const netAmount = Math.max(0.0, subtotal - discount);
+
+            document.getElementById("lbl-subtotal").textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById("lbl-net-amount").textContent = `$${netAmount.toFixed(2)}`;
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest(".autocomplete-container")) {
+                document.querySelectorAll(".autocomplete-dropdown").forEach(d => d.style.display = "none");
+            }
+        });
+
+        function submitInvoice() {
+            const patientName = document.getElementById("bill-patient-name-input").value.trim();
+            const doctorName = document.getElementById("bill-doctor-name").value.trim();
+            const discount = parseFloat(document.getElementById("bill-discount").value) || 0;
+            const date = document.getElementById("bill-date").value;
+
+            if (!patientName || !doctorName) {
+                alert("Please fill in patient name and prescriber doctor name.");
+                return;
+            }
+
+            const items = [];
+            let isValid = true;
+            let errorMessage = "";
+
+            document.querySelectorAll("#invoice-tbody tr").forEach(row => {
+                const id = row.id.split("-")[1];
+                const prodId = parseInt(document.getElementById(`hidden-prod-id-${id}`).value);
+                const qty = parseInt(document.getElementById(`input-qty-${id}`).value) || 0;
+                const maxVal = parseInt(document.getElementById(`input-qty-${id}`).max) || 0;
+
+                if (isNaN(prodId)) {
+                    isValid = false;
+                    errorMessage = "One of the rows does not have a selected product.";
+                    return;
+                }
+                if (qty <= 0) {
+                    isValid = false;
+                    errorMessage = "Product quantity must be at least 1.";
+                    return;
+                }
+                if (qty > maxVal) {
+                    isValid = false;
+                    errorMessage = "Quantity for one or more items exceeds available stock levels.";
+                    return;
+                }
+
+                items.push({ product_id: prodId, quantity: qty });
+            });
+
+            if (!isValid) {
+                alert(errorMessage);
+                return;
+            }
+
+            if (items.length === 0) {
+                alert("Please add at least one medicine item to invoice.");
+                return;
+            }
+
+            const payload = {
+                patient_name: patientName,
+                doctor_name: doctorName,
+                discount,
+                date,
+                items
+            };
+
+            fetch("/api/sales", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.json().then(data => { throw new Error(data.detail || "Error completing transaction") });
+                }
+                return res.json();
+            })
+            .then(data => {
+                // Redirect to bill print view
+                window.location.href = `/bill?id=${data.sale_id}`;
+            })
+            .catch(err => {
+                alert(err.message);
+            });
+        }
+    </script>
+</body>
+</html>

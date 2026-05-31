@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Billing - Patients</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            <span>MedBill Pro</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item" id="nav-dashboard">
+                <a href="/dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-sales">
+                <a href="/sales">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Billing (Sales)
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-purchase">
+                <a href="/purchase">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    Inventory & Stock
+                </a>
+            </li>
+            <li class="sidebar-item active" id="nav-patient">
+                <a href="/patient">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                    Patients
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-reports">
+                <a href="/reports">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    Reports
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">AD</div>
+                <div class="info" style="flex-grow: 1;">
+                    <div class="name">Administrator</div>
+                    <div class="role">MedBill Staff</div>
+                </div>
+                <a href="/logout" title="Sign Out" style="color: #94a3b8; display: flex; align-items: center; text-decoration: none;">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1>Patients Directory</h1>
+                <p style="color: var(--text-muted); margin-top: 4px;">Search, register, and update patient demographics.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Patient
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="form-group" style="margin-bottom: 24px;">
+                <input type="text" id="search-input" class="form-control" placeholder="🔍 Search patients by name, phone, or address..." oninput="filterPatients()">
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Phone Number</th>
+                            <th>Address</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patients-tbody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted);">Loading patients registry...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Patient Modal -->
+    <div class="modal-overlay" id="patient-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Register New Patient</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="patient-id">
+                <div class="form-group">
+                    <label for="patient-name">Patient Name</label>
+                    <input type="text" id="patient-name" class="form-control" placeholder="Enter patient name" required>
+                </div>
+                <div class="form-group">
+                    <label for="patient-phone">Phone Number</label>
+                    <input type="text" id="patient-phone" class="form-control" placeholder="Enter phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="patient-address">Address</label>
+                    <input type="text" id="patient-address" class="form-control" placeholder="Enter residential address" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="savePatient()">Save Details</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allPatients = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadPatients();
+        });
+
+        function loadPatients() {
+            fetch("/api/patients")
+                .then(res => res.json())
+                .then(data => {
+                    allPatients = data;
+                    renderPatients(allPatients);
+                })
+                .catch(err => console.error("Error loading patients:", err));
+        }
+
+        function renderPatients(patients) {
+            const tbody = document.getElementById("patients-tbody");
+            tbody.innerHTML = "";
+            if (patients.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No patients found.</td></tr>`;
+                return;
+            }
+
+            patients.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${p.id}</td>
+                        <td class="font-bold">${p.name}</td>
+                        <td>${p.phone || 'N/A'}</td>
+                        <td>${p.address || 'N/A'}</td>
+                        <td class="text-right">
+                            <div class="actions-cell" style="justify-content: flex-end;">
+                                <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;" onclick="openEditModal(${p.id}, '${p.name.replace(/'/g, "\\'")}', '${p.phone.replace(/'/g, "\\'")}', '${p.address.replace(/'/g, "\\'")}')">Edit</button>
+                                <button class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;" onclick="deletePatient(${p.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filterPatients() {
+            const query = document.getElementById("search-input").value.toLowerCase();
+            const filtered = allPatients.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                (p.phone && p.phone.toLowerCase().includes(query)) ||
+                (p.address && p.address.toLowerCase().includes(query))
+            );
+            renderPatients(filtered);
+        }
+
+        function openAddModal() {
+            document.getElementById("patient-id").value = "";
+            document.getElementById("patient-name").value = "";
+            document.getElementById("patient-phone").value = "";
+            document.getElementById("patient-address").value = "";
+            document.getElementById("modal-title").textContent = "Register New Patient";
+            document.getElementById("patient-modal").style.display = "flex";
+        }
+
+        function openEditModal(id, name, phone, address) {
+            document.getElementById("patient-id").value = id;
+            document.getElementById("patient-name").value = name;
+            document.getElementById("patient-phone").value = phone;
+            document.getElementById("patient-address").value = address;
+            document.getElementById("modal-title").textContent = "Modify Patient Details";
+            document.getElementById("patient-modal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("patient-modal").style.display = "none";
+        }
+
+        function savePatient() {
+            const id = document.getElementById("patient-id").value;
+            const name = document.getElementById("patient-name").value.trim();
+            const phone = document.getElementById("patient-phone").value.trim();
+            const address = document.getElementById("patient-address").value.trim();
+
+            if (!name || !phone || !address) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            const payload = { name, phone, address };
+            const url = id ? `/api/patients/${id}` : "/api/patients";
+            const method = id ? "PUT" : "POST";
+
+            fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to save patient details");
+                return res.json();
+            })
+            .then(() => {
+                closeModal();
+                loadPatients();
+            })
+            .catch(err => {
+                alert(err.message);
+            });
+        }
+
+        function deletePatient(id) {
+            if (!confirm("Are you sure you want to remove this patient from the directory?")) return;
+
+            fetch(`/api/patients/${id}`, { method: "DELETE" })
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to delete patient");
+                return res.json();
+            })
+            .then(() => {
+                loadPatients();
+            })
+            .catch(err => alert(err.message));
+        }
+    </script>
+</body>
+</html>

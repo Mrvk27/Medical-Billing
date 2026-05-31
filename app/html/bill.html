@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Receipt</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .invoice-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+
+        .invoice-brand {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .invoice-details {
+            text-align: right;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .meta-box h4 {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .meta-box p {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .totals-table {
+            width: 300px;
+        }
+
+        .totals-table td {
+            padding: 8px 16px;
+            border: none;
+        }
+
+        .totals-table tr.grand-total td {
+            border-top: 1px solid var(--border-color);
+            font-size: 20px;
+            font-weight: 700;
+            color: #4f46e5;
+            padding-top: 16px;
+        }
+
+        .invoice-footer {
+            border-top: 1px solid var(--border-color);
+            margin-top: 60px;
+            padding-top: 30px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .no-print-bar {
+            max-width: 800px;
+            margin: 20px auto 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        @media print {
+            .no-print-bar { display: none !important; }
+            .invoice-container { 
+                margin: 0 !important; 
+                padding: 0 !important; 
+                border: none !important; 
+                box-shadow: none !important;
+                max-width: 100% !important;
+            }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body style="display: block; background: #f1f5f9;">
+
+    <!-- Control bar hidden during printing -->
+    <div class="no-print-bar">
+        <a href="/dashboard" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Dashboard
+        </a>
+        <div class="flex gap-2">
+            <a href="/sales" class="btn btn-secondary">Create Bill</a>
+            <button class="btn btn-primary" onclick="window.print()">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Print Receipt
+            </button>
+        </div>
+    </div>
+
+    <!-- Invoice Sheet -->
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <div>
+                <div class="invoice-brand">MEDBILL CLINIC</div>
+                <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Health & Care Services</p>
+            </div>
+            <div class="invoice-details">
+                <div style="font-weight: 700; color: var(--text-main); font-size: 16px;">INVOICE</div>
+                <div>Invoice ID: <span id="lbl-inv-id" style="font-weight: 600; color: var(--text-main);">#0</span></div>
+                <div>Date: <span id="lbl-inv-date">YYYY-MM-DD</span></div>
+            </div>
+        </div>
+
+        <div class="meta-grid">
+            <div class="meta-box">
+                <h4>Patient Details</h4>
+                <p id="lbl-patient-name">Patient Name</p>
+            </div>
+            <div class="meta-box">
+                <h4>Prescribed By</h4>
+                <p id="lbl-doctor-name">Dr. Prescriber</p>
+            </div>
+        </div>
+
+        <div class="particulars">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding: 10px 0; text-align: left;">Particulars (Medicine/Item)</th>
+                        <th style="padding: 10px 0; text-align: right; width: 20%;">Unit Price</th>
+                        <th style="padding: 10px 0; text-align: right; width: 15%;">Qty</th>
+                        <th style="padding: 10px 0; text-align: right; width: 20%;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="bill-items-tbody">
+                    <!-- Loaded dynamically -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="totals-section">
+            <table class="totals-table">
+                <tr>
+                    <td class="text-right" style="color: var(--text-muted);">Gross Total:</td>
+                    <td class="text-right font-bold" id="lbl-gross">$0.00</td>
+                </tr>
+                <tr>
+                    <td class="text-right" style="color: var(--text-muted);">Discount:</td>
+                    <td class="text-right font-bold" id="lbl-discount" style="color: #f43f5e;">-$0.00</td>
+                </tr>
+                <tr class="grand-total">
+                    <td class="text-right">Net Amount:</td>
+                    <td class="text-right" id="lbl-net">$0.00</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="invoice-footer">
+            <p style="font-weight: 500; margin-bottom: 6px;">Thank you for your visit!</p>
+            <p>Note: Medicines sold are subject to standard return policy. Terms & Conditions apply.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const saleId = urlParams.get('id');
+
+            if (!saleId) {
+                alert("Missing Invoice ID query parameter.");
+                window.location.href = "/dashboard";
+                return;
+            }
+
+            fetch(`/api/sales/${saleId}`)
+                .then(res => {
+                    if (!res.ok) throw new Error("Invoice details not found");
+                    return res.json();
+                })
+                .then(sale => {
+                    document.getElementById("lbl-inv-id").textContent = `#${sale.id}`;
+                    document.getElementById("lbl-inv-date").textContent = sale.date || 'N/A';
+                    document.getElementById("lbl-patient-name").textContent = sale.patient_name;
+                    document.getElementById("lbl-doctor-name").textContent = `Dr. ${sale.doctor_name}`;
+                    
+                    document.getElementById("lbl-gross").textContent = `$${sale.total.toFixed(2)}`;
+                    document.getElementById("lbl-discount").textContent = `-$${sale.discount.toFixed(2)}`;
+                    document.getElementById("lbl-net").textContent = `$${sale.net_amount.toFixed(2)}`;
+
+                    const tbody = document.getElementById("bill-items-tbody");
+                    tbody.innerHTML = "";
+                    
+                    sale.items.forEach(item => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td style="padding: 12px 0; border-bottom: 1px solid #f1f5f9;" class="font-bold">${item.product_name}</td>
+                                <td style="padding: 12px 0; border-bottom: 1px solid #f1f5f9;" class="text-right">$${item.rate.toFixed(2)}</td>
+                                <td style="padding: 12px 0; border-bottom: 1px solid #f1f5f9;" class="text-right">${item.quantity}</td>
+                                <td style="padding: 12px 0; border-bottom: 1px solid #f1f5f9;" class="text-right font-bold">$${item.amount.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(err => {
+                    alert(err.message);
+                    window.location.href = "/dashboard";
+                });
+        });
+    </script>
+</body>
+</html>

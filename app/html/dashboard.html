@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Billing - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            <span>MedBill Pro</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item active" id="nav-dashboard">
+                <a href="/dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-sales">
+                <a href="/sales">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Billing (Sales)
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-purchase">
+                <a href="/purchase">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    Inventory & Stock
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-patient">
+                <a href="/patient">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    Patients
+                </a>
+            </li>
+            <li class="sidebar-item" id="nav-reports">
+                <a href="/reports">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    Reports
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">AD</div>
+                <div class="info" style="flex-grow: 1;">
+                    <div class="name">Administrator</div>
+                    <div class="role">MedBill Staff</div>
+                </div>
+                <a href="/logout" title="Sign Out" style="color: #94a3b8; display: flex; align-items: center; text-decoration: none;">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p style="color: var(--text-muted); margin-top: 4px;">Welcome back, Administrator.</p>
+            </div>
+            <div class="date-badge" id="current-date">Today</div>
+        </div>
+
+        <!-- Metric Widgets -->
+        <div class="widgets-grid">
+            <div class="widget-card" onclick="location.href='/sales'" role="button" style="cursor:pointer;">
+                <div class="widget-info">
+                    <h3>Total Sales</h3>
+                    <div class="value" id="val-total-sales">$0.00</div>
+                </div>
+                <div class="widget-icon sales">
+                    <svg viewBox="0 0 24 24" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                </div>
+            </div>
+            <div class="widget-card" onclick="location.href='/patient'" role="button" style="cursor:pointer;">
+                <div class="widget-info">
+                    <h3>Total Patients</h3>
+                    <div class="value" id="val-total-patients">0</div>
+                </div>
+                <div class="widget-icon patients">
+                    <svg viewBox="0 0 24 24" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                </div>
+            </div>
+            <div class="widget-card" onclick="location.href='/purchase'" role="button" style="cursor:pointer;">
+                <div class="widget-info">
+                    <h3>Low Stock Alert</h3>
+                    <div class="value" id="val-low-stock">0</div>
+                </div>
+                <div class="widget-icon stock">
+                    <svg viewBox="0 0 24 24" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panels -->
+        <div class="panel-grid">
+            <!-- Left Side: Recent Sales & Graph -->
+            <div>
+                <div class="card">
+                    <div class="card-title">Recent Invoices</div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Total</th>
+                                    <th>Discount</th>
+                                    <th>Net Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-sales-tbody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted);">Loading transactions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Sales Trend (Last 5 Transactions)</div>
+                    <canvas id="salesChart" height="120"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Side: Low Stock Warnings -->
+            <div>
+                <div class="card" style="height: calc(100% - 24px);">
+                    <div class="card-title">Low Stock Warnings</div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody id="low-stock-tbody">
+                                <tr>
+                                    <td colspan="2" style="text-align: center; color: var(--text-muted);">Checking inventory...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Set Date
+            const dateBadge = document.getElementById("current-date");
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateBadge.textContent = new Date().toLocaleDateString('en-US', options);
+
+            let chartInstance = null;
+
+            // Fetch Stats
+            fetch("/api/dashboard/stats")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        window.location.href = "/";
+                        return;
+                    }
+
+                    // Populate widgets
+                    document.getElementById("val-total-sales").textContent = `$${data.total_sales.toFixed(2)}`;
+                    document.getElementById("val-total-patients").textContent = data.total_patients;
+                    document.getElementById("val-low-stock").textContent = data.low_stock_count;
+
+                    // Populate recent sales
+                    const recentTbody = document.getElementById("recent-sales-tbody");
+                    recentTbody.innerHTML = "";
+                    if (data.recent_sales.length === 0) {
+                        recentTbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No sales recorded yet.</td></tr>`;
+                    } else {
+                        data.recent_sales.forEach(sale => {
+                            recentTbody.innerHTML += `
+                                <tr>
+                                    <td>#${sale.id}</td>
+                                    <td class="font-bold">${sale.patient_name}</td>
+                                    <td>Dr. ${sale.doctor_name}</td>
+                                    <td>$${sale.total.toFixed(2)}</td>
+                                    <td>$${sale.discount.toFixed(2)}</td>
+                                    <td class="font-bold" style="color: #4f46e5;">$${sale.net_amount.toFixed(2)}</td>
+                                    <td>
+                                        <a href="/bill?id=${sale.id}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Print</a>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+
+                    // Populate low stock
+                    const lowStockTbody = document.getElementById("low-stock-tbody");
+                    lowStockTbody.innerHTML = "";
+                    if (data.low_stock_products.length === 0) {
+                        lowStockTbody.innerHTML = `<tr><td colspan="2" style="text-align: center; color: #10b981; font-weight: 500;">All products in good stock!</td></tr>`;
+                    } else {
+                        data.low_stock_products.forEach(prod => {
+                            lowStockTbody.innerHTML += `
+                                <tr>
+                                    <td class="font-bold">${prod.name}</td>
+                                    <td><span class="badge badge-warning">${prod.stock} left</span></td>
+                                </tr>
+                            `;
+                        });
+                    }
+
+                    // Create Chart
+                    const ctx = document.getElementById('salesChart').getContext('2d');
+                    const recentSalesReversed = [...data.recent_sales].reverse();
+                    
+                    const labels = recentSalesReversed.map(s => `Inv #${s.id}`);
+                    const salesValues = recentSalesReversed.map(s => s.net_amount);
+
+                    // Add dummy data points if list is too small
+                    while(labels.length < 5) {
+                        labels.unshift("T-" + (5 - labels.length));
+                        salesValues.unshift(0);
+                    }
+
+                    chartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Invoice Net Value ($)',
+                                data: salesValues,
+                                borderColor: '#4f46e5',
+                                backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 3,
+                                pointBackgroundColor: '#4f46e5',
+                                pointHoverRadius: 7
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(0,0,0,0.03)' }
+                                },
+                                x: {
+                                    grid: { display: false }
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(err => {
+                    console.error("Error loading dashboard stats:", err);
+                });
+        });
+    </script>
+</body>
+</html>
